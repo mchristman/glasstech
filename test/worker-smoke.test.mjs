@@ -117,6 +117,20 @@ test('tooling questionnaire page renders without a server error', async () => {
   assert.match(body, /tooling-questionnaire-form/);
 });
 
+test('inspection software trial questionnaire links resolve to contact page', async () => {
+  for (const [path, legacyHref] of [
+    ['/inspection/agi-t', '/711Software.aspx'],
+    ['/inspection/software', '/721Software.aspx'],
+  ]) {
+    const response = await fetch(`${BASE_URL}${path}`);
+    const body = await response.text();
+
+    assert.equal(response.status, 200);
+    assert.doesNotMatch(body, new RegExp(`href="${legacyHref.replace('.', '\\.')}"`, 'i'));
+    assert.match(body, /href="\/contact"[^>]*>questionnaire/i);
+  }
+});
+
 test('contact API route rejects an empty submission instead of crashing', async () => {
   const response = await fetch(`${BASE_URL}/api/contact`, {
     method: 'POST',
