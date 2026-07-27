@@ -201,6 +201,7 @@ npm run build
 | `node:module` does not export `registerHooks` during `astro build` | Use Node.js 22.15 or newer. Node 22.14 and older satisfy the historical package engine but cannot load the current dependency tree. |
 | `process is not defined` in Worker responses | Confirm `wrangler.jsonc` includes `nodejs_compat`; run `npm run test` to exercise the Worker runtime. |
 | `dist/server not found` during tests | Run `npm run build` first, or use `npm run test` which builds before running `node --test`. |
+| Worker smoke tests time out waiting for `wrangler dev` | Slow or wrapped `npx wrangler` startup can exceed the test's 30-second wait. After `npm run build`, isolate Wrangler with `node ./node_modules/wrangler/bin/wrangler.js dev --port 18787 --local-protocol http --var RESEND_API_KEY:test-key --var FROM_EMAIL:"Glasstech Website <onboarding@resend.dev>"` and wait for `Ready on http://localhost:18787`. |
 | Forms return HTTP 500 | Set `RESEND_API_KEY` in `.dev.vars` locally or as a Cloudflare Worker secret in production. |
 | Forms return HTTP 502 | Check the Resend response in Worker logs; common causes are invalid API keys or unverified sender/recipient constraints. |
 | `wrangler dev` hangs after tests | The smoke test kills the Wrangler process group on teardown; rerun `npm run test` after confirming no older local Wrangler process is still bound to port `18787`. |
