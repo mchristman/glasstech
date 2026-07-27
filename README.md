@@ -5,7 +5,7 @@ Modern rebuild of [glasstech.com](https://www.glasstech.com), migrated from lega
 ## Quick Start
 
 ```bash
-# Requires Node.js 22.12+
+# Requires Node.js 22.15+ for the current Astro/Vite dependency tree
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # output -> dist/
@@ -198,6 +198,7 @@ npm run build
 
 | Symptom | Check |
 |---------|-------|
+| `node:module` does not export `registerHooks` during `astro build` | Use Node.js 22.15 or newer. Node 22.14 and older satisfy the historical package engine but cannot load the current dependency tree. |
 | `process is not defined` in Worker responses | Confirm `wrangler.jsonc` includes `nodejs_compat`; run `npm run test` to exercise the Worker runtime. |
 | `dist/server not found` during tests | Run `npm run build` first, or use `npm run test` which builds before running `node --test`. |
 | Forms return HTTP 500 | Set `RESEND_API_KEY` in `.dev.vars` locally or as a Cloudflare Worker secret in production. |
