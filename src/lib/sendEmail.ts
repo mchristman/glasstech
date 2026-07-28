@@ -1,13 +1,11 @@
 export interface SendEmailOptions {
   apiKey: string;
-  fromAddress?: string;
+  fromAddress: string;
   to: string;
   subject: string;
   text: string;
   replyTo?: string;
 }
-
-const DEFAULT_FROM_ADDRESS = 'Glasstech Website <onboarding@resend.dev>';
 
 export async function sendEmail({ apiKey, fromAddress, to, subject, text, replyTo }: SendEmailOptions): Promise<void> {
   const response = await fetch('https://api.resend.com/emails', {
@@ -17,7 +15,7 @@ export async function sendEmail({ apiKey, fromAddress, to, subject, text, replyT
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: fromAddress || DEFAULT_FROM_ADDRESS,
+      from: fromAddress,
       to: [to],
       subject,
       text,

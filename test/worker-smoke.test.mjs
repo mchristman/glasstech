@@ -47,7 +47,7 @@ before(async () => {
       '--var',
       'RESEND_API_KEY:test-key',
       '--var',
-      'FROM_EMAIL:Glasstech Website <onboarding@resend.dev>',
+      'FROM_EMAIL:Glasstech Website <forms@glasstech.com>',
     ],
     {
       cwd: rootDir,
