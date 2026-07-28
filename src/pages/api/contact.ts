@@ -12,7 +12,8 @@ function getField(formData: FormData, name: string): string {
 
 export const POST: APIRoute = async ({ request }) => {
   const apiKey = (env as any).RESEND_API_KEY;
-  if (!apiKey) {
+  const fromAddress = String((env as any).FROM_EMAIL ?? '').trim();
+  if (!apiKey || !fromAddress) {
     return new Response(JSON.stringify({ error: 'Email service is not configured.' }), { status: 500 });
   }
 
@@ -51,7 +52,7 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     await sendEmail({
       apiKey,
-      fromAddress: (env as any).FROM_EMAIL,
+      fromAddress,
       to: CONTACT_EMAIL,
       subject: `Glasstech Website Inquiry from ${name}`,
       text: lines.join('\n'),

@@ -62,6 +62,20 @@ Add these in the repository settings under **Settings → Secrets and variables 
 | `CLOUDFLARE_API_TOKEN` | Cloudflare API token with permission to deploy Workers |
 | `CLOUDFLARE_ACCOUNT_ID` | Optional. Only needed if deploy fails to resolve an account from the API token. Use the **Account ID** from the [dashboard](https://dash.cloudflare.com/) sidebar (32-character hex), not a zone ID. |
 
+### Required Cloudflare Worker secrets
+
+Form submissions are sent from the Worker through Resend. Configure these runtime secrets before enabling the forms in production:
+
+```bash
+wrangler secret put RESEND_API_KEY
+wrangler secret put FROM_EMAIL
+```
+
+| Secret | Description |
+|--------|-------------|
+| `RESEND_API_KEY` | Resend API key used by the Worker to send form submissions |
+| `FROM_EMAIL` | Verified Resend sender, e.g. `Glasstech Website <forms@glasstech.com>`. Do not use Resend's `onboarding@resend.dev` sandbox sender for production recipients. |
+
 ### Create a Cloudflare API token
 
 1. Open [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens) → **Create Token**.
@@ -120,7 +134,7 @@ Contactus.aspx        → /contact
 
 ### 5. Contact form
 
-The contact form opens the visitor's default email client with a pre-filled message to `updateme@glasstech.com`. No server-side form handler is required.
+The production contact and tooling questionnaire forms submit to Cloudflare Worker API routes and require the Resend Worker secrets listed above.
 
 ## Re-scraping Content
 
