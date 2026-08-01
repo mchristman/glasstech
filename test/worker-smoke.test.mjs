@@ -13,6 +13,7 @@ import { spawn } from 'node:child_process';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 18787;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
+const MISSING_FIELDS_ERROR = { error: 'Missing required fields.' };
 
 if (!existsSync(path.join(rootDir, 'dist', 'server'))) {
   throw new Error('dist/server not found — run "npm run build" before running tests.');
@@ -32,6 +33,19 @@ async function waitForServer(timeoutMs = 30000) {
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
   throw new Error('Timed out waiting for wrangler dev to start.');
+}
+
+function postForm(pathname, fields) {
+  return fetch(`${BASE_URL}${pathname}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: BASE_URL },
+    body: new URLSearchParams(fields),
+  });
+}
+
+async function assertMissingRequiredFields(response) {
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), MISSING_FIELDS_ERROR);
 }
 
 before(async () => {
@@ -118,21 +132,54 @@ test('tooling questionnaire page renders without a server error', async () => {
 });
 
 test('contact API route rejects an empty submission instead of crashing', async () => {
-  const response = await fetch(`${BASE_URL}/api/contact`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: BASE_URL },
-    body: new URLSearchParams(),
-  });
+  const response = await postForm('/api/contact', {});
 
-  assert.equal(response.status, 400);
+  await assertMissingRequiredFields(response);
+});
+
+test('contact API route rejects whitespace-only required fields', async () => {
+  const validContactForm = {
+    name: 'Ada Buyer',
+    company: 'Buyer Glass',
+    country: 'USA',
+    email: 'ada@example.com',
+    phone: '555-0100',
+  };
+
+  for (const field of Object.keys(validContactForm)) {
+    const response = await postForm('/api/contact', {
+      ...validContactForm,
+      [field]: '   ',
+    });
+
+    await assertMissingRequiredFields(response);
+  }
 });
 
 test('tooling questionnaire API route rejects an empty submission instead of crashing', async () => {
-  const response = await fetch(`${BASE_URL}/api/tooling-questionnaire`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: BASE_URL },
-    body: new URLSearchParams(),
-  });
+  const response = await postForm('/api/tooling-questionnaire', {});
 
-  assert.equal(response.status, 400);
+  await assertMissingRequiredFields(response);
+});
+
+test('tooling questionnaire API route rejects whitespace-only required fields', async () => {
+  const validQuestionnaireForm = {
+    contact: 'Taylor Tooling',
+    partName: 'Backlite',
+    modelName: 'GT-100',
+    customer: 'Glasstech Customer',
+    phone: '555-0199',
+    email: 'taylor@example.com',
+    location: 'Perrysburg',
+    furnaceNumber: 'F-42',
+  };
+
+  for (const field of Object.keys(validQuestionnaireForm)) {
+    const response = await postForm('/api/tooling-questionnaire', {
+      ...validQuestionnaireForm,
+      [field]: '   ',
+    });
+
+    await assertMissingRequiredFields(response);
+  }
 });
