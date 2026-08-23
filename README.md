@@ -5,7 +5,7 @@ Modern static rebuild of [glasstech.com](https://www.glasstech.com), migrated fr
 ## Quick Start
 
 ```bash
-# Requires Node.js 22.12+
+# Requires Node.js 22.15+
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # output → dist/
