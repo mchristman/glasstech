@@ -62,6 +62,14 @@ Add these in the repository settings under **Settings → Secrets and variables 
 | `CLOUDFLARE_API_TOKEN` | Cloudflare API token with permission to deploy Workers |
 | `CLOUDFLARE_ACCOUNT_ID` | Optional. Only needed if deploy fails to resolve an account from the API token. Use the **Account ID** from the [dashboard](https://dash.cloudflare.com/) sidebar (32-character hex), not a zone ID. |
 
+The contact and tooling questionnaire forms also require a Worker secret for Resend:
+
+```bash
+npx wrangler secret put RESEND_API_KEY
+```
+
+The deploy workflow checks that this Worker secret exists before publishing, because the forms return an error for every submission when it is missing.
+
 ### Create a Cloudflare API token
 
 1. Open [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens) → **Create Token**.
