@@ -29,6 +29,7 @@ export const mainNav: NavItem[] = [
           { label: 'DB 4', href: '/products/automotive/db-4' },
           { label: 'DB 4 Quick Change', href: '/products/automotive/db-4-quick-change' },
           { label: 'DBX-T', href: '/products/automotive/dbx-t' },
+          { label: 'SDB-T', href: '/products/automotive/sdb-t' },
           { label: 'EPB-L/XL', href: '/products/automotive/epb-l-xl' },
           { label: 'EPB-T/XT', href: '/products/automotive/epb-t-xt' },
           { label: 'CRB', href: '/products/automotive/crb' },
