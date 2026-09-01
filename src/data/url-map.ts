@@ -24,6 +24,7 @@ export const urlMap: Record<string, string> = {
   '322Automotive.aspx': '/products/automotive/db-4-quick-change',
   '323Automotive.aspx': '/products/automotive/dbx-t',
   '324Automotive.aspx': '/products/automotive/crb',
+  '325Automotive.aspx': '/products/automotive/sdb-t',
   '326Automotive.aspx': '/products/automotive/epb-l-xl',
   '326XAutomotive.aspx': '/products/automotive/crb-x',
   '327Automotive.aspx': '/products/automotive/qs',
