@@ -1,4 +1,5 @@
 ---
+import TurnstileWidget from './TurnstileWidget.astro';
 ---
 
 <div id="contact-form-root">
@@ -62,8 +63,10 @@
       <textarea id="message" name="message" rows="5" class="field resize-y"></textarea>
     </div>
 
+    <TurnstileWidget />
+
     <div class="flex flex-wrap gap-3 pt-1">
-      <button type="submit" class="btn btn-accent">Submit</button>
+      <button type="submit" class="btn btn-accent" disabled>Submit</button>
       <button type="reset" class="btn btn-outline">Clear form</button>
     </div>
   </form>
@@ -131,6 +134,7 @@
       thankYouHeading?.focus();
     } catch (error) {
       console.error('Failed to submit contact form', error);
+      (window as Window & { turnstile?: { reset: () => void } }).turnstile?.reset();
       if (errorMessage) errorMessage.hidden = false;
       if (submitButton) submitButton.disabled = false;
     }

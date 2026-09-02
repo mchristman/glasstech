@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { sendEmail } from '../../lib/sendEmail';
+import { TURNSTILE_RESPONSE_FIELD, verifyTurnstileToken } from '../../lib/turnstile';
 
 export const prerender = false;
 
@@ -16,6 +17,11 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({ error: 'Email service is not configured.' }), { status: 500 });
   }
 
+  const turnstileSecretKey = (env as any).TURNSTILE_SECRET_KEY;
+  if (!turnstileSecretKey) {
+    return new Response(JSON.stringify({ error: 'Human verification is not configured.' }), { status: 500 });
+  }
+
   const formData = await request.formData();
   const name = getField(formData, 'name');
   const company = getField(formData, 'company');
@@ -27,6 +33,26 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!name || !company || !country || !email || !phone) {
     return new Response(JSON.stringify({ error: 'Missing required fields.' }), { status: 400 });
+  }
+
+  const turnstileToken = getField(formData, TURNSTILE_RESPONSE_FIELD);
+  if (!turnstileToken) {
+    return new Response(JSON.stringify({ error: 'Human verification is required.' }), { status: 400 });
+  }
+
+  try {
+    const verified = await verifyTurnstileToken({
+      secretKey: turnstileSecretKey,
+      token: turnstileToken,
+      remoteIp: request.headers.get('CF-Connecting-IP') ?? undefined,
+    });
+
+    if (!verified) {
+      return new Response(JSON.stringify({ error: 'Human verification failed.' }), { status: 400 });
+    }
+  } catch (error) {
+    console.error('Failed to verify contact form Turnstile token', error);
+    return new Response(JSON.stringify({ error: 'Failed to verify human check.' }), { status: 502 });
   }
 
   const lines = [

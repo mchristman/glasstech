@@ -47,6 +47,10 @@ before(async () => {
       '--var',
       'RESEND_API_KEY:test-key',
       '--var',
+      'TURNSTILE_SITE_KEY:test-site-key',
+      '--var',
+      'TURNSTILE_SECRET_KEY:test-secret-key',
+      '--var',
       'FROM_EMAIL:Glasstech Website <onboarding@resend.dev>',
     ],
     {
@@ -106,6 +110,7 @@ test('contact page renders without a server error', async () => {
   assert.equal(response.status, 200);
   assert.doesNotMatch(body, /process is not defined/i);
   assert.match(body, /contact-form/);
+  assert.match(body, /class="cf-turnstile"/);
 });
 
 test('tooling questionnaire page renders without a server error', async () => {
@@ -115,6 +120,15 @@ test('tooling questionnaire page renders without a server error', async () => {
   assert.equal(response.status, 200);
   assert.doesNotMatch(body, /process is not defined/i);
   assert.match(body, /tooling-questionnaire-form/);
+  assert.match(body, /class="cf-turnstile"/);
+});
+
+test('form config API exposes the Turnstile site key', async () => {
+  const response = await fetch(`${BASE_URL}/api/form-config`);
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.turnstileSiteKey, 'test-site-key');
 });
 
 test('contact API route rejects an empty submission instead of crashing', async () => {
@@ -127,6 +141,24 @@ test('contact API route rejects an empty submission instead of crashing', async 
   assert.equal(response.status, 400);
 });
 
+test('contact API route rejects complete submissions without Turnstile verification', async () => {
+  const response = await fetch(`${BASE_URL}/api/contact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: BASE_URL },
+    body: new URLSearchParams({
+      name: 'Test User',
+      company: 'Test Company',
+      country: 'USA',
+      email: 'test@example.com',
+      phone: '+1 555 0100',
+    }),
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 400);
+  assert.equal(body.error, 'Human verification is required.');
+});
+
 test('tooling questionnaire API route rejects an empty submission instead of crashing', async () => {
   const response = await fetch(`${BASE_URL}/api/tooling-questionnaire`, {
     method: 'POST',
@@ -135,4 +167,25 @@ test('tooling questionnaire API route rejects an empty submission instead of cra
   });
 
   assert.equal(response.status, 400);
+});
+
+test('tooling questionnaire API route rejects complete submissions without Turnstile verification', async () => {
+  const response = await fetch(`${BASE_URL}/api/tooling-questionnaire`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: BASE_URL },
+    body: new URLSearchParams({
+      contact: 'Test User',
+      partName: 'Windshield',
+      modelName: 'Model A',
+      customer: 'Test Company',
+      phone: '+1 555 0100',
+      email: 'test@example.com',
+      location: 'USA',
+      furnaceNumber: 'F-100',
+    }),
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 400);
+  assert.equal(body.error, 'Human verification is required.');
 });
