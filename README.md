@@ -70,6 +70,26 @@ Add these in the repository settings under **Settings → Secrets and variables 
    - **Account → Account Settings → Read**
 3. Copy the token into the `CLOUDFLARE_API_TOKEN` GitHub secret.
 
+### Required Worker secrets
+
+The contact and tooling-questionnaire forms send email from Worker API routes.
+Configure these Cloudflare Worker secrets before enabling the forms in
+production:
+
+```bash
+wrangler secret put RESEND_API_KEY
+wrangler secret put TURNSTILE_SITE_KEY
+wrangler secret put TURNSTILE_SECRET_KEY
+```
+
+`TURNSTILE_SITE_KEY` is public once rendered in the form HTML, but storing it as
+a Worker secret keeps all runtime form configuration in one place. `FROM_EMAIL`
+is optional after the sending domain is verified in Resend:
+
+```bash
+wrangler secret put FROM_EMAIL
+```
+
 After the first successful deploy, map your custom domain in the Cloudflare dashboard (Workers & Pages → `glasstech` → **Settings → Domains & Routes**).
 
 ### GitHub Pages
@@ -120,7 +140,8 @@ Contactus.aspx        → /contact
 
 ### 5. Contact form
 
-The contact form opens the visitor's default email client with a pre-filled message to `updateme@glasstech.com`. No server-side form handler is required.
+The contact and tooling-questionnaire forms post to Worker API routes, verify
+Cloudflare Turnstile server-side, and send the submission through Resend.
 
 ## Re-scraping Content
 

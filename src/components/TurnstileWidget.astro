@@ -1,0 +1,101 @@
+---
+---
+
+<div class="space-y-2" data-turnstile-container>
+  <div class="cf-turnstile" data-turnstile-widget></div>
+  <p
+    hidden
+    class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+    data-turnstile-error
+    role="alert"
+  >
+    This form is temporarily unavailable because human verification is not configured.
+  </p>
+</div>
+
+<script>
+  type TurnstileApi = {
+    render: (container: HTMLElement, options: { sitekey: string }) => string;
+    reset: () => void;
+  };
+
+  type TurnstileWindow = Window & {
+    turnstile?: TurnstileApi;
+    __turnstileScriptLoading?: Promise<void>;
+  };
+
+  const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+  function loadTurnstileScript(win: TurnstileWindow): Promise<void> {
+    if (win.turnstile) {
+      return Promise.resolve();
+    }
+
+    if (win.__turnstileScriptLoading) {
+      return win.__turnstileScriptLoading;
+    }
+
+    win.__turnstileScriptLoading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = TURNSTILE_SCRIPT_URL;
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('Failed to load Turnstile script.'));
+      document.head.append(script);
+    });
+
+    return win.__turnstileScriptLoading;
+  }
+
+  async function initializeTurnstile(container: HTMLElement) {
+    const errorMessage = container.querySelector<HTMLElement>('[data-turnstile-error]');
+    const widget = container.querySelector<HTMLElement>('[data-turnstile-widget]');
+    const form = container.closest('form');
+    const submitButton = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    try {
+      const response = await fetch('/api/form-config', {
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error('Turnstile site key is not configured.');
+      }
+
+      const config = (await response.json()) as { turnstileSiteKey?: string };
+      const siteKey = config.turnstileSiteKey?.trim();
+
+      if (!siteKey || !widget) {
+        throw new Error('Turnstile site key is not configured.');
+      }
+
+      const win = window as TurnstileWindow;
+      await loadTurnstileScript(win);
+
+      if (!win.turnstile) {
+        throw new Error('Turnstile failed to load.');
+      }
+
+      win.turnstile.render(widget, { sitekey: siteKey });
+
+      if (submitButton) {
+        submitButton.disabled = false;
+      }
+    } catch (error) {
+      console.error('Failed to initialize Turnstile', error);
+      if (errorMessage) {
+        errorMessage.hidden = false;
+      }
+    }
+  }
+
+  for (const container of document.querySelectorAll<HTMLElement>('[data-turnstile-container]')) {
+    if (container.dataset.turnstileInitialized === 'true') {
+      continue;
+    }
+
+    container.dataset.turnstileInitialized = 'true';
+    void initializeTurnstile(container);
+  }
+</script>
